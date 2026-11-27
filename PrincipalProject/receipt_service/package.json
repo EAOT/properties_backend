@@ -1,0 +1,11 @@
+{
+  "name": "receipt-service",
+  "version": "1.0.0",
+  "dependencies": {
+    "aws-sdk": "^2.1571.0",
+    "pdfkit": "^0.14.0"
+  },
+  "devDependencies": {
+    "serverless": "^3.40.0"
+  }
+}

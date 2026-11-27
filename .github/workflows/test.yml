@@ -1,0 +1,49 @@
+name: Tests
+
+on:
+  workflow_run:
+    workflows: ["Linter"]
+    types:
+      - completed
+
+jobs:
+  test:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Docker build
+        uses: docker/setup-buildx-action@v3
+
+      - name: Create Principal Project .env file
+        run: |
+          cat << EOF > PrincipalProject/.env
+          ${{ secrets.PRINCIPAL_ENV }}
+          EOF
+
+      - name: Run PrincipalProject test
+        working-directory: ./PrincipalProject
+        run: |
+          docker compose build
+          docker compose run --rm api npm test
+
+      - name: Create Workers Project .env file
+        run: |
+          cat << EOF > WorkersProject/.env
+          ${{ secrets.WORKERS_ENV }}
+          EOF
+
+      - name: Run WorkersProject tests
+        working-directory: ./WorkersProject
+        run: |
+          docker compose build
+          docker compose run --rm workers npm test
+
+      - name: Clean up .env files
+        if: always()
+        run: |
+          rm -f PrincipalProject/.env
+          rm -f WorkersProject/.env

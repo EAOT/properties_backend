@@ -1,0 +1,25 @@
+{
+  "name": "apiredis",
+  "version": "1.0.0",
+  "main": "index.js",
+  "type": "commonjs",
+  "license": "MIT",
+  "dependencies": {
+    "@koa/cors": "^5.0.0",
+    "axios": "^1.12.2",
+    "bull": "^4.16.5",
+    "bullmq": "^5.61.2",
+    "ioredis": "^5.8.2",
+    "koa": "^2.16.1",
+    "koa-body": "^6.0.1",
+    "koa-logger": "^3.2.1",
+    "koa-router": "^13.0.1",
+    "mqtt": "^5.14.1",
+    "nodemon": "^3.1.9"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js"
+  },
+  "description": ""
+}

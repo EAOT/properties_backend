@@ -1,0 +1,67 @@
+services:
+  api:
+    image: public.ecr.aws/a9n4c1i6/api:latest
+    build: ./API
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    depends_on:
+      - postgres
+    networks:
+      - app-principal-network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"  
+    restart: unless-stopped
+
+    command: >
+      sh -c "
+      echo 'Wait db';
+      sleep 14;
+      echo 'Running migrations';
+      npm run db:migrate &&
+      npm run start
+      "
+
+  suscriber:
+    image: public.ecr.aws/a9n4c1i6/suscriber:latest
+    build: ./SUSCRIBER
+    env_file:
+      - .env
+    depends_on:
+      - api
+    networks:
+      - app-principal-network
+    restart: unless-stopped
+
+
+
+  postgres:
+    image: postgres:15-alpine
+    env_file:
+      - .env
+    ports:
+    - "5433:5432"
+
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    
+    networks:
+      - app-principal-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]  
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+
+networks:
+  app-principal-network:
+    driver: bridge  
+  
+
+
+  
+

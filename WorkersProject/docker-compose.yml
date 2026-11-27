@@ -1,0 +1,56 @@
+services:
+  apiredis:
+    image: public.ecr.aws/a9n4c1i6/apiredis:latest
+    build: ./APIREDIS
+    ports:
+      - "3001:3001"
+    env_file:
+      - .env
+    depends_on:
+      - redis
+    networks:
+      - app-workers-network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    command: >
+      sh -c "
+      echo 'Wait redis server';
+      sleep 10;
+      npm run start
+      "  
+    restart: unless-stopped
+
+  workers:
+    image: public.ecr.aws/a9n4c1i6/worker 
+    build: ./WORKERS
+    env_file:
+      - .env
+    depends_on:
+      - redis
+    networks:
+      - app-workers-network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    command: >
+      sh -c "
+      echo 'Wait redis server';
+      sleep 10;
+      npm run start
+      "    
+    restart: unless-stopped
+
+  redis:
+    image: redis:8.0.4-alpine3.21
+    ports:
+      - "6379:6379"
+    env_file:
+      - .env  
+    networks:
+      - app-workers-network  
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}"]
+    
+
+networks:
+  app-workers-network:
+    driver: bridge
+ 

@@ -1,0 +1,19 @@
+{
+  "name": "suscriber",
+  "version": "1.0.0",
+  "main": "index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/suscriber.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "axios": "^1.11.0",
+    "dotenv": "^17.2.1",
+    "mathjs": "^14.8.2",
+    "mqtt": "^5.14.0"
+  }
+}
